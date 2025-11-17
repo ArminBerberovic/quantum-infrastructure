@@ -20,33 +20,34 @@ resource "azurerm_storage_account" "submitter-function" {
 }
 
 resource "azurerm_role_assignment" "sb-func-access-storage" {
-  scope                 = azurerm_storage_account.submitter-function.id
-  role_definition_name  = "Storage Blob Data Contributor"
-  principal_id          = azurerm_linux_function_app.submitter-function.identity[0].principal_id
+  scope                = azurerm_storage_account.submitter-function.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_linux_function_app.submitter-function.identity[0].principal_id
 }
 
 resource "azurerm_linux_function_app" "submitter-function" {
-  name                = "${var.submitter_func_name}-app"
-  resource_group_name = azurerm_resource_group.submitter-function.name
-  location            = azurerm_resource_group.submitter-function.location
-  service_plan_id            = azurerm_service_plan.submitter-function.id
-  storage_account_name       = azurerm_storage_account.submitter-function.name
-  storage_uses_managed_identity = true 
+  name                          = "${var.submitter_func_name}-app"
+  resource_group_name           = azurerm_resource_group.submitter-function.name
+  location                      = azurerm_resource_group.submitter-function.location
+  service_plan_id               = azurerm_service_plan.submitter-function.id
+  storage_account_name          = azurerm_storage_account.submitter-function.name
+  storage_uses_managed_identity = true
 
   identity {
     type = "SystemAssigned"
   }
 
   app_settings = {
-  "WEBSITE_RUN_FROM_PACKAGE" = "1"
-	"subscriptionId"    = var.subscription_id
-	"resourceGroupName" = "rg-${var.quantum_workspace_name}"
-	"workspaceName"     = "ws-${var.quantum_workspace_name}"
-	"location"	        = var.location
-  "target"            = var.target
+    "SCM_DO_BUILD_DURING_DEPLOYMENT" = "1"
+    "ENABLE_ORYX_BUILD"              = "true"
+    "subscriptionId"                 = var.subscription_id
+    "resourceGroupName"              = "rg-${var.quantum_workspace_name}"
+    "workspaceName"                  = "ws-${var.quantum_workspace_name}"
+    "location"                       = var.location
+    "target"                         = var.target
   }
-  
-  site_config { 
+
+  site_config {
     application_stack {
       python_version = "3.11"
     }
